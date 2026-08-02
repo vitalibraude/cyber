@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cyber Mastery Lab — מעבדת סייבר אינטראקטיבית</title>
+    <meta
+      name="description"
+      content="מעבדת סייבר אינטראקטיבית בעברית: איך רשת בנויה, איך התוקף מנצל אותה, קריפטוגרפיה, הגנה לעומק וסימולציות חיות."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient"></div>
+    <canvas id="matrixCanvas" aria-hidden="true"></canvas>
+
+    <!-- ===================== TOPBAR ===================== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">⛨</div>
+        <div>
+          <p class="eyebrow">קורס סייבר אינטראקטיבי · גרסת GIGA</p>
+          <h1>Cyber Mastery Lab</h1>
+        </div>
+      </div>
+      <nav class="nav-links" id="navLinks">
+        <a href="#build">בניית רשת</a>
+        <a href="#osi">מודל OSI</a>
+        <a href="#ports">פורטים</a>
+        <a href="#attack">שרשרת תקיפה</a>
+        <a href="#threats">מפת איומים</a>
+        <a href="#defense">הגנה לעומק</a>
+        <a href="#risk">סימולטור סיכון</a>
+        <a href="#crypto">קריפטוגרפיה</a>
+        <a href="#glossary">מילון</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-label="תפריט">☰</button>
+    </header>
+
+    <main class="app-shell">
+      <!-- ===================== HERO ===================== -->
+      <section class="hero card">
+        <div class="hero-copy">
+          <p class="eyebrow">ויזואליזציה · סימולציה · אינטראקציה</p>
+          <h2>לראות איך רשת נבנית — ואיך תוקף מפרק אותה, שלב אחרי שלב</h2>
+          <p class="hero-lead">
+            כאן לא לומדים סייבר מתוך ספר. בונים רשת חיה מאפס, שולחים דרכה חבילות מידע,
+            ואז לובשים את הכובע של התוקף ורואים בדיוק איפה כל שכבה נשברת. כל דיאגרמה זזה,
+            כל מתקפה מודגמת, וכל מונח מוסבר בעברית פשוטה.
+          </p>
+          <div class="hero-actions">
+            <button class="primary" data-scroll="build">🏗️ נבנה רשת</button>
+            <button class="danger-ghost" data-scroll="attack">💀 נתקוף אותה</button>
+          </div>
+          <div class="hero-stats" id="heroStats"></div>
+        </div>
+        <div class="hero-visual">
+          <canvas id="networkCanvas"></canvas>
+          <div class="hero-badge">LIVE NETWORK</div>
+        </div>
+      </section>
+
+      <!-- ===================== PART A INTRO ===================== -->
+      <div class="part-divider" id="build">
+        <span class="part-tag">חלק א׳</span>
+        <h2>איך רשת בנויה?</h2>
+        <p>מהתקן בודד ועד מרכז נתונים — נרכיב את הרשת רכיב אחרי רכיב ונבין מה תפקיד כל אחד.</p>
+      </div>
+
+      <!-- ===================== NETWORK BUILDER ===================== -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">בנאי רשת אינטראקטיבי</p>
+            <h3>הרכבת רשת ארגונית — לחצו "בנה" וצפו איך היא קמה לחיים</h3>
+          </div>
+          <p class="hint">לחצו על כל רכיב לפרטים · שלחו חבילת מידע לאורך המסלול</p>
+        </div>
+
+        <div class="builder-toolbar">
+          <button class="primary" id="buildBtn">🏗️ בנה את הרשת</button>
+          <button class="ghost" id="sendPacketBtn">📦 שלח חבילת מידע</button>
+          <button class="ghost" id="resetBuildBtn">↺ איפוס</button>
+          <div class="builder-progress">
+            <div class="builder-progress-bar" id="buildProgress"></div>
+          </div>
+        </div>
+
+        <div class="builder-layout">
+          <div class="net-stage-wrap">
+            <svg id="netStage" viewBox="0 0 900 460" role="img" aria-label="דיאגרמת רשת">
+              <defs>
+                <linearGradient id="wireGrad" x1="0" x2="1">
+                  <stop offset="0" stop-color="#4fe0c8" stop-opacity="0.15" />
+                  <stop offset="0.5" stop-color="#7c8bff" stop-opacity="0.9" />
+                  <stop offset="1" stop-color="#4fe0c8" stop-opacity="0.15" />
+                </linearGradient>
+                <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="4" result="b" />
+                  <feMerge>
+                    <feMergeNode in="b" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <g id="netLinks"></g>
+              <g id="netNodes"></g>
+              <g id="netPackets"></g>
+            </svg>
+            <div class="net-log" id="netLog"><span class="net-log-title">event log</span></div>
+          </div>
+
+          <aside class="net-detail" id="netDetail">
+            <div class="net-detail-empty">
+              <span class="net-detail-icon">🖱️</span>
+              <p>לחצו על רכיב בדיאגרמה כדי לראות מה הוא עושה, אילו פורטים הוא מנהל, ומה נקודת התורפה שלו.</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="layer-legend" id="layerLegend"></div>
+      </section>
+
+      <!-- ===================== OSI MODEL ===================== -->
+      <section id="osi" class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">מודל שכבות</p>
+            <h3>מודל OSI — 7 השכבות שכל חבילת מידע עוברת</h3>
+          </div>
+          <p class="hint">לחצו על שכבה · הפעילו את אנימציית ה-Encapsulation</p>
+        </div>
+
+        <div class="osi-layout">
+          <div class="osi-stack" id="osiStack"></div>
+
+          <div class="osi-side">
+            <div class="encap-box">
+              <div class="card-head compact">
+                <h4>מסע החבילה (Encapsulation)</h4>
+                <button class="ghost small" id="encapBtn">▶ הפעל</button>
+              </div>
+              <p class="panel-text">
+                כשאתם שולחים הודעה, כל שכבה עוטפת אותה בכותרת משלה (Header) — כמו מעטפות בתוך מעטפות.
+                בצד המקבל התהליך מתהפך. צפו איך זה קורה:
+              </p>
+              <div class="encap-track" id="encapTrack"></div>
+            </div>
+            <div class="osi-detail" id="osiDetail"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== PORTS & PROTOCOLS ===================== -->
+      <section id="ports" class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">פורטים ופרוטוקולים</p>
+            <h3>הדלתות של השרת — ולמה סורק פורטים הוא הצעד הראשון של תוקף</h3>
+          </div>
+          <p class="hint">הריצו סריקת פורטים והתבוננו מה נחשף</p>
+        </div>
+
+        <div class="ports-layout">
+          <div class="port-scan">
+            <div class="scan-head">
+              <span class="scan-target">target ➜ 10.0.0.20 (web-server)</span>
+              <button class="primary small" id="scanBtn">🔎 הרץ nmap scan</button>
+            </div>
+            <div class="port-grid" id="portGrid"></div>
+            <pre class="scan-output" id="scanOutput">$ nmap -sV 10.0.0.20
+מוכן לסריקה — לחצו על הכפתור.</pre>
+          </div>
+          <div class="port-table-wrap">
+            <table class="port-table" id="portTable">
+              <thead>
+                <tr><th>פורט</th><th>פרוטוקול</th><th>שירות</th><th>סיכון נפוץ</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== PART B INTRO ===================== -->
+      <div class="part-divider danger" id="attack">
+        <span class="part-tag danger">חלק ב׳</span>
+        <h2>איך התוקף מנצל את הרשת?</h2>
+        <p>עכשיו לובשים קפוצ׳ון. נעקוב אחרי תוקף לאורך 7 שלבי שרשרת התקיפה — עם טרמינל חי ורשת שנדבקת.</p>
+      </div>
+
+      <!-- ===================== KILL CHAIN ===================== -->
+      <section class="card attack-card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Cyber Kill Chain</p>
+            <h3>7 שלבים מ-Reconnaissance ועד השתלטות מלאה</h3>
+          </div>
+          <div class="attack-controls">
+            <button class="primary small" id="killPlayBtn">▶ הפעל תקיפה</button>
+            <button class="ghost small" id="killResetBtn">↺ אתחל</button>
+          </div>
+        </div>
+
+        <div class="kill-steps" id="killSteps"></div>
+
+        <div class="attack-stage">
+          <div class="attack-net">
+            <svg id="attackNet" viewBox="0 0 420 320" role="img" aria-label="רשת תחת מתקפה">
+              <g id="attackLinks"></g>
+              <g id="attackNodes"></g>
+            </svg>
+            <div class="compromise-meter">
+              <span>רמת חדירה</span>
+              <div class="compromise-bar"><i id="compromiseFill"></i></div>
+              <b id="compromisePct">0%</b>
+            </div>
+          </div>
+
+          <div class="attack-terminal">
+            <div class="term-head">
+              <span class="term-dot red"></span><span class="term-dot amber"></span
+              ><span class="term-dot green"></span>
+              <span class="term-title">attacker@kali:~</span>
+            </div>
+            <pre id="killTerminal" class="term-body"></pre>
+          </div>
+
+          <div class="attack-explain" id="killExplain"></div>
+        </div>
+      </section>
+
+      <!-- ===================== THREAT MAP ===================== -->
+      <section id="threats" class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">מפת איומים</p>
+            <h3>12 מתקפות מרכזיות — איך הן עובדות ואיך עוצרים אותן</h3>
+          </div>
+          <p class="hint">לחצו על מתקפה כדי לראות זרימה מונפשת + הסבר מלא</p>
+        </div>
+
+        <div class="map-layout">
+          <div id="threatGrid" class="threat-grid"></div>
+          <aside id="infoPanel" class="info-panel"></aside>
+        </div>
+      </section>
+
+      <!-- ===================== DEFENSE IN DEPTH ===================== -->
+      <section id="defense" class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Defense in Depth</p>
+            <h3>הגנה לעומק — שכבות שמאלצות את התוקף לחצות מחסום אחרי מחסום</h3>
+          </div>
+          <p class="hint">לחצו על טבעת כדי להבין את השכבה</p>
+        </div>
+
+        <div class="defense-layout">
+          <div class="rings-wrap">
+            <svg id="defenseRings" viewBox="0 0 360 360" role="img" aria-label="טבעות הגנה"></svg>
+          </div>
+          <aside class="defense-detail" id="defenseDetail"></aside>
+        </div>
+      </section>
+
+      <!-- ===================== RISK SIMULATOR ===================== -->
+      <section id="risk" class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">סימולטור סיכון</p>
+            <h3>כמה עמידה המערכת שלכם? כווננו את הבקרות וקבלו ציון חי</h3>
+          </div>
+        </div>
+
+        <div class="risk-layout">
+          <div class="risk-controls" id="riskControls"></div>
+          <div class="risk-readout">
+            <div class="gauge">
+              <svg viewBox="0 0 200 200">
+                <circle class="gauge-track" cx="100" cy="100" r="82" />
+                <circle class="gauge-fill" id="gaugeFill" cx="100" cy="100" r="82" />
+              </svg>
+              <div class="gauge-center">
+                <span id="scoreValue">0</span>
+                <small id="scoreGrade">—</small>
+              </div>
+            </div>
+            <h5 id="scoreTitle">מצב אבטחה</h5>
+            <p id="scoreAdvice">כווננו את המחוונים כדי לחשב את רמת החוסן.</p>
+            <div class="risk-breakdown" id="riskBreakdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== CRYPTOGRAPHY ===================== -->
+      <section id="crypto" class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">קריפטוגרפיה</p>
+            <h3>איך מסתירים מידע — ולמה הצפנה חלשה נשברת</h3>
+          </div>
+        </div>
+
+        <div class="crypto-panel">
+          <textarea id="plainText" placeholder="כתבו טקסט לבחינה...">hello cyber world</textarea>
+          <div class="crypto-controls">
+            <select id="cipherSelect">
+              <option value="caesar">Caesar Cipher (הזזה)</option>
+              <option value="rot13">ROT13</option>
+              <option value="xor">XOR עם מפתח</option>
+              <option value="base64">Base64 (קידוד, לא הצפנה!)</option>
+              <option value="hash">Hash (SHA-דמו חד-כיווני)</option>
+            </select>
+            <label class="shift-label" id="shiftWrap">
+              <span>הזזה: <b id="shiftVal">3</b></span>
+              <input type="range" id="shiftRange" min="1" max="25" value="3" />
+            </label>
+            <button id="applyCipher" class="primary">🔐 הצפן</button>
+          </div>
+          <div class="crypto-io">
+            <div>
+              <span class="io-label">פלט</span>
+              <pre id="cryptoOutput">התוצאה תופיע כאן...</pre>
+            </div>
+            <div>
+              <span class="io-label">איך זה עובד</span>
+              <div id="cryptoExplain" class="crypto-explain"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== LEARNING PATH ===================== -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">מסלול למידה</p>
+            <h3>הרצף המומלץ — משלב לשלב</h3>
+          </div>
+        </div>
+        <div class="timeline" id="timeline"></div>
+      </section>
+
+      <!-- ===================== GLOSSARY ===================== -->
+      <section id="glossary" class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">מילון מונחים</p>
+            <h3>כל מונח שהופיע כאן — בהסבר של משפט</h3>
+          </div>
+          <input type="search" id="glossarySearch" class="glossary-search" placeholder="חיפוש מונח..." />
+        </div>
+        <div class="glossary-grid" id="glossaryGrid"></div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Cyber Mastery Lab · נבנה למטרות לימוד והדגמה בלבד. השתמשו בידע באחריות ובאתיקה.</p>
+      </footer>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
